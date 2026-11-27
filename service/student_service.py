@@ -11,7 +11,6 @@ from repository.course_repository import CourseRepository
 from utils.schema import StudentCreate, StudentUpdate, StudentResponse
 
 
-# Returns a comment based on the average marks
 def get_comment(average: float) -> str:
     if average >= 90:
         return "Excellent"
@@ -29,11 +28,10 @@ class StudentService:
         self.student_repository = StudentRepository(db)
         self.course_repository = CourseRepository(db)
 
-    # Combines a student and their marks into one response
+    
     def make_response(self, student: Students) -> StudentResponse:
         score = self.course_repository.get_course_by_roll(student.roll)
 
-        # If there are no marks, use 0 (so nothing crashes)
         english = score.english_score if score else 0
         math = score.math_score if score else 0
         history = score.history_score if score else 0
@@ -54,14 +52,12 @@ class StudentService:
             comment=get_comment(average),
         )
 
-    # Finds a student by roll, raises a 404 error if not found
     def find_student_or_404(self, roll: int) -> Students:
         student = self.student_repository.get_student_by_roll(roll)
         if student is None:
             raise HTTPException(status_code=404, detail=f"No student found with roll {roll}")
         return student
 
-    # ---------- READ ----------
     def get_students(self):
         students = self.student_repository.get_all_student()
         return [self.make_response(student) for student in students]
@@ -70,7 +66,6 @@ class StudentService:
         student = self.find_student_or_404(roll)
         return self.make_response(student)
 
-    # ---------- CREATE ----------
     def add_student(self, payload: StudentCreate):
         # Check whether this roll already exists
         if self.student_repository.get_student_by_roll(payload.roll):
@@ -95,7 +90,6 @@ class StudentService:
         self.db.refresh(student)  # to get the new id
         return self.make_response(student)
 
-    # ---------- UPDATE ----------
     def update_student(self, roll: int, payload: StudentUpdate):
         student = self.find_student_or_404(roll)
 
@@ -119,7 +113,6 @@ class StudentService:
         self.db.commit()
         return self.make_response(student)
 
-    # ---------- DELETE ----------
     def delete_student(self, roll: int):
         student = self.find_student_or_404(roll)
         score = self.course_repository.get_course_by_roll(roll)
